@@ -38,21 +38,7 @@ The package will automatically register itself.
 
 ### Publishing Assets (Optional)
 
-You can publish the config file with:
-
-```bash
-php artisan vendor:publish --tag="filament-barcode-scanner-field-config"
-```
-
-This is the contents of the published config file:
-
-```php
-return [
-    // Configuration options can be added here in future versions
-];
-```
-
-Optionally, you can publish the views using:
+You can publish the views using:
 
 ```bash
 php artisan vendor:publish --tag="filament-barcode-scanner-field-views"

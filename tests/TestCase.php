@@ -61,9 +61,4 @@ class TestCase extends Orchestra
         ]);
         $app['config']->set('app.key', 'base64:' . base64_encode('ThisIsATestKeyForTestingOnly1234'));
     }
-
-    protected function defineDatabaseMigrations(): void
-    {
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
-    }
 }

@@ -149,7 +149,7 @@ describe('Feature Group', function () {
 - Includes Larastan for Laravel-specific rules
 - Includes PHPUnit extension
 - Includes deprecation rules
-- Analyzes `src/` and `config/` directories
+- Analyzes `src/` directory
 - Octane compatibility checks enabled
 - Model properties checks enabled
 
@@ -178,9 +178,7 @@ and use logical properties (`ps-`/`pe-`, `ms-`/`me-`) so RTL locales work.
 ```
 src/
 ├── Forms/Components/       # Form components
-├── Facades/               # Laravel facades
-├── Testing/               # Testing traits
-├── *.php                  # Service providers, main class
+├── *.php                  # Service provider
 
 resources/
 ├── lang/                  # Translation files
