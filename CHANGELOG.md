@@ -2,6 +2,22 @@
 
 All notable changes to `filament-barcode-scanner-field` will be documented in this file.
 
+## v1.1.4 - 2026-12-16
+
+### What's Changed
+
+* fix(ui): Replace uncompiled utility classes with Filament components by @marcelorodrigo in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/46
+
+#### Chores
+
+* chore(deps): bump dependabot/fetch-metadata from 2.5.0 to 3.1.0 by @dependabot\[bot\] in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/29
+* chore(deps): bump actions/checkout from 6 to 7 by @dependabot\[bot\] in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/30
+* ci: Expand Laravel and Filament compatibility matrix by @marcelorodrigo in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/42
+* ci: add read-only quality gates for pull requests by @marcelorodrigo in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/43
+* chore(deps): bump dorny/paths-filter from 3 to 4 by @dependabot\[bot\] in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/44
+
+**Full Changelog**: https://github.com/marcelorodrigo/filament-barcode-scanner-field/compare/v1.1.3...v1.1.4
+
 ## v1.1.3 - 2026-02-01
 
 ### What's Changed
@@ -34,8 +50,8 @@ All notable changes to `filament-barcode-scanner-field` will be documented in th
 ### What's Changed
 
 * Upgraded compatibility with Filament v5
-* chore(deps): update filament/forms requirement from ^4.0 to ^4.0 || ^5.0 by @dependabot[bot] in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/5
-* chore(deps): bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot[bot] in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/4
+* chore(deps): update filament/forms requirement from ^4.0 to ^4.0 || ^5.0 by @dependabot\[bot\] in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/5
+* chore(deps): bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot\[bot\] in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/4
 
 **Full Changelog**: https://github.com/marcelorodrigo/filament-barcode-scanner-field/compare/v1.0.0...v1.1.0
 
