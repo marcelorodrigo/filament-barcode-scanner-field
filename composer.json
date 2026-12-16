@@ -54,8 +54,7 @@
         "pestphp/pest-plugin-livewire": "^4.0 || ^5.0",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan-deprecation-rules": "^2.0",
-        "phpstan/phpstan-phpunit": "^2.0",
-        "rector/rector": "^2.3"
+        "phpstan/phpstan-phpunit": "^2.0"
     },
     "suggest": {
         "filament/filament": "Required to use this package with Filament admin panels"
@@ -75,12 +74,10 @@
         "analyse": "vendor/bin/phpstan analyse --memory-limit=2G",
         "pint": "pint --bail",
         "pint:fix": "pint --repair",
-        "refactor": "rector",
         "test": "pest",
         "test:ci": "vendor/bin/pest --configuration=phpunit.ci.xml --ci --no-coverage",
         "test:coverage": "vendor/bin/pest --configuration=phpunit.ci.xml --ci --coverage",
-        "test:lint": "pint --test",
-        "test:refactor": "rector --dry-run"
+        "test:lint": "pint --test"
     },
     "extra": {
         "laravel": {
