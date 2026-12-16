@@ -18,6 +18,8 @@ class TestBarcodeFormComponent extends Component implements HasForms
 
     public string $disabledCode = '';
 
+    public string $readOnlyCode = '';
+
     public function form(Schema $form): Schema
     {
         return $form
@@ -31,6 +33,9 @@ class TestBarcodeFormComponent extends Component implements HasForms
                 BarcodeInput::make('disabledCode')
                     ->label('Disabled Code')
                     ->disabled(),
+                BarcodeInput::make('readOnlyCode')
+                    ->label('Read Only Code')
+                    ->readOnly(),
             ]);
     }
 

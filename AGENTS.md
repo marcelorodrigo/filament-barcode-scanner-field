@@ -180,38 +180,15 @@ Configured in `rector.php`:
 
 ### CSS & Asset Management
 
-Package assets are managed via Filament's Asset Manager:
+The package currently ships no custom CSS: styling comes entirely from Filament's own
+components (`x-filament::input.wrapper`, `x-filament::icon-button`, `x-filament::modal`)
+and the `fi-` classes Filament compiles and serves.
 
-**Automatic CSS Loading:**
-```php
-// In service provider
-use Filament\Support\Assets\Css;
-use Filament\Support\Facades\FilamentAsset;
-
-public function packageBooted(): void
-{
-    FilamentAsset::register([
-        Css::make('barcode-scanner-field', __DIR__ . '/../resources/css/barcode-scanner-field.css')
-            ->loadedOnRequest(),
-    ], 'marcelorodrigo/filament-barcode-scanner-field');
-}
-```
-
-**In Blade templates:**
-```blade
-<div x-load-css="[@js(\Filament\Support\Facades\FilamentAsset::getStyleHref('barcode-scanner-field', 'marcelorodrigo/filament-barcode-scanner-field'))]">
-```
-
-**Publishable Assets:**
-Enable via `$package->hasAssets()` in `configurePackage()`. Users can customize:
-```bash
-php artisan vendor:publish --tag=filament-barcode-scanner-field-assets
-```
-
-**CSS Conventions:**
-- Use `fi-` prefix for custom CSS classes (e.g., `.fi-barcode-scanner-icon`)
-- CSS loads automatically when component is used (no manual include needed)
-- Assets are located in `resources/css/`
+**Never use Tailwind utility classes in package Blade views.** A consumer's theme does not
+compile classes found only in vendor templates, so they may silently do nothing (the icon
+once rendered 0×0). `tests/Unit/BladeViewContractTest.php` enforces this. If custom CSS ever
+becomes unavoidable, register it through Filament's Asset Manager, prefix classes with `fi-`,
+and use logical properties (`ps-`/`pe-`, `ms-`/`me-`) so RTL locales work.
 
 ### File Organization
 
@@ -223,7 +200,6 @@ src/
 ├── *.php                  # Service providers, main class
 
 resources/
-├── css/                   # CSS assets (auto-loaded via Filament Asset Manager)
 ├── lang/                  # Translation files
 └── views/                 # Blade templates
 
@@ -240,5 +216,5 @@ tests/
 
 - Located in `resources/views/components/`
 - Use `x-load-js` for loading external JavaScript (Alpine.js pattern)
-- Use `x-load-css` for loading package CSS via Filament Asset Manager
+- Prefer Filament Blade components; no Tailwind utilities (see CSS & Asset Management)
 - Component views referenced via `static::$viewNamespace` (e.g., `filament-barcode-scanner-field::components.barcode-input`)

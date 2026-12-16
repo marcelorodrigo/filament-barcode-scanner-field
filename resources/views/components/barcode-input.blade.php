@@ -8,6 +8,7 @@
     $id = $getId();
     $isConcealed = $isConcealed();
     $isDisabled = $isDisabled();
+    $isReadOnly = $isReadOnly();
     $statePath = $getStatePath();
     $placeholder = $getPlaceholder();
 
@@ -24,7 +25,7 @@
                 'min' => (! $isConcealed) ? $getMinValue() : null,
                 'minlength' => (! $isConcealed) ? $getMinLength() : null,
                 'placeholder' => filled($placeholder) ? e($placeholder) : null,
-                'readonly' => $isReadOnly(),
+                'readonly' => $isReadOnly,
                 'required' => $isRequired() && (! $isConcealed),
                 'type' => "text",
                 $applyStateBindingModifiers('wire:model') => $statePath,
@@ -75,7 +76,7 @@
                     :icon="$getIcon()"
                     :label="__('filament-barcode-scanner-field::barcode-scanner-field.actions.scan_qrcode')"
                     color="gray"
-                    :disabled="$isDisabled"
+                    :disabled="$isDisabled || $isReadOnly"
                     x-on:click="openScannerModal()"
                 />
             </x-slot>

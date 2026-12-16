@@ -43,9 +43,4 @@ class FilamentBarcodeScannerFieldServiceProvider extends PackageServiceProvider
             $package->hasViews(static::$viewNamespace);
         }
     }
-
-    protected function getAssetPackageName(): ?string
-    {
-        return 'marcelorodrigo/filament-barcode-scanner-field';
-    }
 }

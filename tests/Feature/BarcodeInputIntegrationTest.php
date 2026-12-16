@@ -58,17 +58,28 @@ describe('BarcodeInput Integration Tests', function () {
                 ->assertSee('fi-icon-btn', false);
         });
 
-        it('uses no compiled-only tailwind utility classes', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertDontSee('pr-10', false)
-                ->assertDontSee('w-full', false);
-        });
-
-        it('disables the scanner trigger when the field is disabled', function () {
+        it('disables the scanner trigger for disabled and read-only fields', function () {
             $html = livewire(TestBarcodeFormComponent::class)->html();
 
-            expect($html)->toMatch('/<button[^>]*class="fi-icon-btn[^"]*"[^>]*disabled/s');
+            $document = new DOMDocument;
+            @$document->loadHTML($html);
+            $xpath = new DOMXPath($document);
+
+            $triggerFor = fn (string $id): ?DOMElement => $xpath->query(
+                '//div[contains(concat(" ", normalize-space(@class), " "), " fi-input-wrp ")][.//input[@id="' . $id . '"]]//button[contains(@class, "fi-icon-btn")]'
+            )->item(0);
+
+            foreach (['form.disabledCode', 'form.readOnlyCode'] as $id) {
+                $button = $triggerFor($id);
+
+                expect($button)->not->toBeNull()
+                    ->and($button->hasAttribute('disabled'))->toBeTrue();
+            }
+
+            $enabledButton = $triggerFor('form.barcode');
+
+            expect($enabledButton)->not->toBeNull()
+                ->and($enabledButton->hasAttribute('disabled'))->toBeFalse();
         });
     });
 
@@ -125,7 +136,8 @@ describe('BarcodeInput Integration Tests', function () {
         it('renders icon button with correct styling', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('fi-icon-btn fi-size-md', false);
+                ->assertSee('fi-icon-btn', false)
+                ->assertSee('fi-size-md', false);
         });
     });
 
