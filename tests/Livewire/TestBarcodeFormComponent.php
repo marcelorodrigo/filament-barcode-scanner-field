@@ -16,6 +16,8 @@ class TestBarcodeFormComponent extends Component implements HasForms
 
     public string $productCode = '';
 
+    public string $disabledCode = '';
+
     public function form(Schema $form): Schema
     {
         return $form
@@ -26,6 +28,9 @@ class TestBarcodeFormComponent extends Component implements HasForms
                 BarcodeInput::make('productCode')
                     ->label('Product Code')
                     ->icon('heroicon-o-check-circle'),
+                BarcodeInput::make('disabledCode')
+                    ->label('Disabled Code')
+                    ->disabled(),
             ]);
     }
 

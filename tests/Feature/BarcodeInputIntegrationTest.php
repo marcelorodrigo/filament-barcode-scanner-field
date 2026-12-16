@@ -46,28 +46,29 @@ describe('BarcodeInput Integration Tests', function () {
     });
 
     describe('CSS Classes', function () {
-        it('renders icon with CSS class', function () {
+        it('renders icon with Filament icon class', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('fi-barcode-scanner-icon', false);
+                ->assertSee('fi-icon', false);
         });
 
-        it('renders input with full width class', function () {
+        it('renders scanner trigger as a Filament icon button', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('w-full', false);
+                ->assertSee('fi-icon-btn', false);
         });
 
-        it('renders icon button with flex layout', function () {
+        it('uses no compiled-only tailwind utility classes', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('flex items-center justify-center', false);
+                ->assertDontSee('pr-10', false)
+                ->assertDontSee('w-full', false);
         });
 
-        it('renders input with padding for icon', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('pr-10', false);
+        it('disables the scanner trigger when the field is disabled', function () {
+            $html = livewire(TestBarcodeFormComponent::class)->html();
+
+            expect($html)->toMatch('/<button[^>]*class="fi-icon-btn[^"]*"[^>]*disabled/s');
         });
     });
 
@@ -124,7 +125,7 @@ describe('BarcodeInput Integration Tests', function () {
         it('renders icon button with correct styling', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('text-gray-400', false);
+                ->assertSee('fi-icon-btn fi-size-md', false);
         });
     });
 
