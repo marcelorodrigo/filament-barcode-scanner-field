@@ -21,7 +21,8 @@ class BarcodeInput extends TextInput
             $label = $label->toHtml();
         }
 
-        $label = strtolower((string) $label);
+        // __() is typed string|array for all keys; a leaf label key is always a string.
+        $label = is_string($label) ? strtolower($label) : '';
         $this->placeholder(
             __('filament-barcode-scanner-field::barcode-scanner-field.field.placeholder_prefix')
             . $label
