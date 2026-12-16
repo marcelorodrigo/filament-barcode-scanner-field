@@ -46,28 +46,40 @@ describe('BarcodeInput Integration Tests', function () {
     });
 
     describe('CSS Classes', function () {
-        it('renders icon with CSS class', function () {
+        it('renders icon with Filament icon class', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('fi-barcode-scanner-icon', false);
+                ->assertSee('fi-icon', false);
         });
 
-        it('renders input with full width class', function () {
+        it('renders scanner trigger as a Filament icon button', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('w-full', false);
+                ->assertSee('fi-icon-btn', false);
         });
 
-        it('renders icon button with flex layout', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('flex items-center justify-center', false);
-        });
+        it('disables the scanner trigger for disabled and read-only fields', function () {
+            $html = livewire(TestBarcodeFormComponent::class)->html();
 
-        it('renders input with padding for icon', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('pr-10', false);
+            $document = new DOMDocument;
+            @$document->loadHTML($html);
+            $xpath = new DOMXPath($document);
+
+            $triggerFor = fn (string $id): ?DOMElement => $xpath->query(
+                '//div[contains(concat(" ", normalize-space(@class), " "), " fi-input-wrp ")][.//input[@id="' . $id . '"]]//button[contains(@class, "fi-icon-btn")]'
+            )->item(0);
+
+            foreach (['form.disabledCode', 'form.readOnlyCode'] as $id) {
+                $button = $triggerFor($id);
+
+                expect($button)->not->toBeNull()
+                    ->and($button->hasAttribute('disabled'))->toBeTrue();
+            }
+
+            $enabledButton = $triggerFor('form.barcode');
+
+            expect($enabledButton)->not->toBeNull()
+                ->and($enabledButton->hasAttribute('disabled'))->toBeFalse();
         });
     });
 
@@ -124,7 +136,8 @@ describe('BarcodeInput Integration Tests', function () {
         it('renders icon button with correct styling', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('text-gray-400', false);
+                ->assertSee('fi-icon-btn', false)
+                ->assertSee('fi-size-md', false);
         });
     });
 
