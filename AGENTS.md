@@ -166,7 +166,7 @@ Configured in `rector.php`:
 - Includes Larastan for Laravel-specific rules
 - Includes PHPUnit extension
 - Includes deprecation rules
-- Analyzes `src/` and `config/` directories
+- Analyzes `src/` directory
 - Octane compatibility checks enabled
 - Model properties checks enabled
 
