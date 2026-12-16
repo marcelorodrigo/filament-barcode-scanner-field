@@ -1,0 +1,58 @@
+name: PR title
+
+# A pull request merged into `master` becomes one commit titled with the pull
+# request title, and release-please reads that commit to decide what belongs in
+# the changelog. A title outside Conventional Commits is invisible to it: the
+# change ships and the release notes never mention it.
+#
+# `commit-me` answers two questions with one tool: is the title a Conventional
+# Commit, and which release does it imply. It projects that verdict onto the
+# `breaking`, `feature` and `fix` labels, so the open pull requests read as the
+# release queue they are.
+#
+# Advisory for now: it is deliberately not a required check on `master`.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  # Only for label management; `update-labels: false` would drop the need for
+  # it, and with it the reason this workflow exists.
+  pull-requests: write
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  commit-me:
+    name: Conventional Commits
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+    # `include-commits: false` because this repository squash-merges: only the
+    # pull request title survives onto `master` as a commit header, so
+    # validating the branch's own commits would police text that is thrown
+    # away. It also keeps the run off `contents: write`, which the action
+    # otherwise needs to sniff the allowed merge strategies.
+    #
+    # `types` adds to the `feat` and `fix` it always accepts, which is why
+    # `deps` is listed: Dependabot writes `deps:` and release-please only
+    # renders its dependency section for that literal type.
+    - uses: dev-build-deploy/commit-me@d514fec15ea83c0643013c801a375893eb51a433 # v2.1.1
+      with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          update-labels: true
+          include-commits: false
+          types: |
+            perf
+            revert
+            deps
+            docs
+            refactor
+            test
+            build
+            ci
+            chore
+            style
