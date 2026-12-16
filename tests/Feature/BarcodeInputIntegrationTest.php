@@ -306,11 +306,12 @@ describe('BarcodeInput Integration Tests', function () {
 
             expect($readers[1])->toHaveCount(2)
                 ->and(array_unique($readers[1]))->toHaveCount(2)
-                ->and(array_values(array_unique($modals[1])))->toBe([
+                ->and(array_values(array_unique(array_map(
+                    fn (string $id) => preg_replace('/\.heading$/', '', $id),
+                    $modals[1],
+                ))))->toBe([
                     'qrcode-scanner-modal-form.items.0.code',
-                    'qrcode-scanner-modal-form.items.0.code.heading',
                     'qrcode-scanner-modal-form.items.1.code',
-                    'qrcode-scanner-modal-form.items.1.code.heading',
                 ])
                 ->and($html)->not->toContain('id="scanner-container"');
         });

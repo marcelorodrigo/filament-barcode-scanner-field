@@ -103,9 +103,7 @@
             :close-by-clicking-away="false"
             :heading="__('filament-barcode-scanner-field::barcode-scanner-field.modal.title', ['label' => $getLabel() ?? __('filament-barcode-scanner-field::barcode-scanner-field.modal.default_label')])"
         >
-            <div>
-                <div id="reader-{{ $id }}" width="600px" height="600px"></div>
-            </div>
+            <div id="reader-{{ $id }}" width="600px" height="600px"></div>
 
             <x-slot name="footer">
                 <x-filament::button x-on:click="closeScannerModal()" color="danger">
