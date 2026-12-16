@@ -27,12 +27,6 @@ composer pint
 # Fix code style automatically
 composer pint:fix
 
-# Run Rector (automatic refactoring)
-composer refactor
-
-# Dry-run Rector to see what would change
-composer test:refactor
-
 # Check code style in test mode (CI)
 composer test:lint
 ```
@@ -148,17 +142,6 @@ describe('Feature Group', function () {
 - Use Pest's `expect()` API for assertions
 - Tests extend `TestCase` from `tests/TestCase.php`
 - Test classes are in `tests/Unit/` and `tests/Feature/`
-
-### Rector Configuration
-
-Configured in `rector.php`:
-- Dead code elimination
-- Code quality improvements
-- Coding style fixes
-- Type declarations
-- Privatization (where possible)
-- Early returns
-- PHP version upgrades
 
 ### Static Analysis (PHPStan)
 
