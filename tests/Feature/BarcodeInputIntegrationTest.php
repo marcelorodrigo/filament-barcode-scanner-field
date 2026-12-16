@@ -302,7 +302,6 @@ describe('BarcodeInput Integration Tests', function () {
                 ->html();
 
             preg_match_all('/id="(reader-[^"]+)"/', $html, $readers);
-            // Filament's modal template renders its id more than once (plus a .heading suffix)
             preg_match_all('/id="(qrcode-scanner-modal-[^"]+)"/', $html, $modals);
 
             expect($readers[1])->toHaveCount(2)
@@ -312,17 +311,8 @@ describe('BarcodeInput Integration Tests', function () {
                     'qrcode-scanner-modal-form.items.0.code.heading',
                     'qrcode-scanner-modal-form.items.1.code',
                     'qrcode-scanner-modal-form.items.1.code.heading',
-                ]);
-        });
-
-        it('does not render duplicate static ids', function () {
-            $html = livewire(TestBarcodeRepeaterFormComponent::class)
-                ->assertOk()
-                ->html();
-
-            preg_match_all('/id="(scanner-container[^"]*)"/', $html, $ids);
-
-            expect($ids[1])->toBeEmpty();
+                ])
+                ->and($html)->not->toContain('id="scanner-container"');
         });
     });
 });

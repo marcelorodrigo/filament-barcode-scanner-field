@@ -6,6 +6,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Schemas\Schema;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Marcelorodrigo\FilamentBarcodeScannerField\Forms\Components\BarcodeInput;
 
@@ -30,7 +31,7 @@ class TestBarcodeRepeaterFormComponent extends Component implements HasForms
             ]);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.test-barcode-form-component');
     }
