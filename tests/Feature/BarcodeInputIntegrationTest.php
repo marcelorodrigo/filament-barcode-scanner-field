@@ -1,6 +1,7 @@
 <?php
 
 use Marcelorodrigo\FilamentBarcodeScannerField\Tests\Livewire\TestBarcodeFormComponent;
+use Marcelorodrigo\FilamentBarcodeScannerField\Tests\Livewire\TestBarcodeRepeaterFormComponent;
 
 use function Pest\Livewire\livewire;
 
@@ -84,11 +85,11 @@ describe('BarcodeInput Integration Tests', function () {
     });
 
     describe('Modal Structure', function () {
-        it('renders modal with correct ID based on field name', function () {
+        it('renders modal with correct ID based on field ID', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('id="qrcode-scanner-modal-barcode"', false)
-                ->assertSee('id="qrcode-scanner-modal-productCode"', false);
+                ->assertSee('id="qrcode-scanner-modal-form.barcode"', false)
+                ->assertSee('id="qrcode-scanner-modal-form.productCode"', false);
         });
 
         it('renders modal header with scan label', function () {
@@ -101,8 +102,8 @@ describe('BarcodeInput Integration Tests', function () {
         it('renders scanner container div', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('id="reader-barcode"', false)
-                ->assertSee('id="reader-productCode"', false);
+                ->assertSee('id="reader-form.barcode"', false)
+                ->assertSee('id="reader-form.productCode"', false);
         });
 
         it('renders close button in modal', function () {
@@ -275,22 +276,44 @@ describe('BarcodeInput Integration Tests', function () {
                 ->assertSee('wire:model="productCode"', false);
 
             // Should have two different modals
-            $component->assertSee('qrcode-scanner-modal-barcode', false)
-                ->assertSee('qrcode-scanner-modal-productCode', false);
+            $component->assertSee('qrcode-scanner-modal-form.barcode', false)
+                ->assertSee('qrcode-scanner-modal-form.productCode', false);
         });
 
         it('renders separate scanner containers for each instance', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('id="reader-barcode"', false)
-                ->assertSee('id="reader-productCode"', false);
+                ->assertSee('id="reader-form.barcode"', false)
+                ->assertSee('id="reader-form.productCode"', false);
         });
 
         it('renders separate Alpine x-data contexts', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('qrcode-scanner-modal-barcode', false)
-                ->assertSee('qrcode-scanner-modal-productCode', false);
+                ->assertSee('qrcode-scanner-modal-form.barcode', false)
+                ->assertSee('qrcode-scanner-modal-form.productCode', false);
+        });
+    });
+
+    describe('Repeater Instances', function () {
+        it('renders unique reader and modal ids for repeated fields with the same name', function () {
+            $html = livewire(TestBarcodeRepeaterFormComponent::class)
+                ->assertOk()
+                ->html();
+
+            preg_match_all('/id="(reader-[^"]+)"/', $html, $readers);
+            preg_match_all('/id="(qrcode-scanner-modal-[^"]+)"/', $html, $modals);
+
+            expect($readers[1])->toHaveCount(2)
+                ->and(array_unique($readers[1]))->toHaveCount(2)
+                ->and(array_values(array_unique(array_map(
+                    fn (string $id) => preg_replace('/\.heading$/', '', $id),
+                    $modals[1],
+                ))))->toBe([
+                    'qrcode-scanner-modal-form.items.0.code',
+                    'qrcode-scanner-modal-form.items.1.code',
+                ])
+                ->and($html)->not->toContain('id="scanner-container"');
         });
     });
 });

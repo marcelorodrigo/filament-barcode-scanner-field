@@ -57,11 +57,11 @@
             if (this.isFieldLocked()) {
                 return;
             }
-            $dispatch('open-modal', { id: 'qrcode-scanner-modal-{{ $getName() }}' });
+            $dispatch('open-modal', { id: 'qrcode-scanner-modal-{{ $id }}' });
             this.startCamera();
         },
         closeScannerModal() {
-            $dispatch('close-modal', { id: 'qrcode-scanner-modal-{{ $getName() }}' });
+            $dispatch('close-modal', { id: 'qrcode-scanner-modal-{{ $id }}' });
         },
         onScanSuccess(decodedText, decodedResult) {
             if (this.isFieldLocked()) {
@@ -70,13 +70,13 @@
                 return;
             }
             $wire.set('{{ $getStatePath() }}', decodedText);
-            $dispatch('close-modal', { id: 'qrcode-scanner-modal-{{ $getName() }}' });
+            $dispatch('close-modal', { id: 'qrcode-scanner-modal-{{ $id }}' });
         },
         startCamera() {
             if (this.isFieldLocked()) {
                 return;
             }
-            this.html5QrcodeScanner = new Html5QrcodeScanner('reader-{{ $getName() }}', { fps: 10, qrbox: {width: 250, height: 250} }, false);
+            this.html5QrcodeScanner = new Html5QrcodeScanner('reader-{{ $id }}', { fps: 10, qrbox: {width: 250, height: 250} }, false);
             this.html5QrcodeScanner.render(this.onScanSuccess.bind(this));
         }
      }"
@@ -98,14 +98,12 @@
 
         <!-- Filament Modal for QrCode Scanner -->
         <x-filament::modal
-            id="qrcode-scanner-modal-{{ $getName() }}"
+            id="qrcode-scanner-modal-{{ $id }}"
             width="lg"
             :close-by-clicking-away="false"
             :heading="__('filament-barcode-scanner-field::barcode-scanner-field.modal.title', ['label' => $getLabel() ?? __('filament-barcode-scanner-field::barcode-scanner-field.modal.default_label')])"
         >
-            <div id="scanner-container">
-                <div id="reader-{{ $getName() }}" width="600px" height="600px"></div>
-            </div>
+            <div id="reader-{{ $id }}" width="600px" height="600px"></div>
 
             <x-slot name="footer">
                 <x-filament::button x-on:click="closeScannerModal()" color="danger">
