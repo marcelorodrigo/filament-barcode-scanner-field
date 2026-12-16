@@ -86,10 +86,7 @@
         "laravel": {
             "providers": [
                 "Marcelorodrigo\\FilamentBarcodeScannerField\\FilamentBarcodeScannerFieldServiceProvider"
-            ],
-            "aliases": {
-                "FilamentBarcodeScannerField": "Marcelorodrigo\\FilamentBarcodeScannerField\\Facades\\FilamentBarcodeScannerField"
-            }
+            ]
         }
     },
     "config": {

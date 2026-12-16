@@ -195,9 +195,7 @@ and use logical properties (`ps-`/`pe-`, `ms-`/`me-`) so RTL locales work.
 ```
 src/
 ├── Forms/Components/       # Form components
-├── Facades/               # Laravel facades
-├── Testing/               # Testing traits
-├── *.php                  # Service providers, main class
+├── *.php                  # Service provider
 
 resources/
 ├── lang/                  # Translation files
