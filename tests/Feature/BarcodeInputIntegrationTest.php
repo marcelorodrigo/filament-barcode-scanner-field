@@ -168,6 +168,47 @@ describe('BarcodeInput Integration Tests', function () {
                 ->assertSee('closeScannerModal', false)
                 ->assertSee('onScanSuccess', false);
         });
+
+        it('guards scanner handlers against disabled and read-only fields in the browser', function () {
+            $html = livewire(TestBarcodeFormComponent::class)->html();
+
+            $document = new DOMDocument;
+            @$document->loadHTML($html);
+            $xpath = new DOMXPath($document);
+
+            $alpineDataFor = fn (string $inputId): string => $xpath->query(
+                '//input[@id="' . $inputId . '"]/ancestor::*[@x-data][1]'
+            )->item(0)->getAttribute('x-data');
+
+            $methodBody = function (string $source, string $method): string {
+                expect(preg_match('/' . preg_quote($method, '/') . '\([^)]*\)\s*\{(.*?)\n {8}\},?/s', $source, $matches))->toBe(1, "No match for {$method} in: {$source}");
+
+                return $matches[1];
+            };
+
+            $guard = 'if (this.isFieldLocked())';
+
+            foreach (['barcode', 'disabledCode', 'readOnlyCode'] as $field) {
+                $alpineData = $alpineDataFor('form.' . $field);
+
+                expect($alpineData)
+                    ->toContain('isFieldLocked()')
+                    ->toContain('input.disabled')
+                    ->toContain('input.readOnly')
+                    ->and($alpineData)->toContain("\$wire.set('{$field}', decodedText)");
+
+                $openBody = $methodBody($alpineData, 'openScannerModal');
+                $scanBody = $methodBody($alpineData, 'onScanSuccess');
+                $cameraBody = $methodBody($alpineData, 'startCamera');
+
+                expect(strpos($openBody, $guard))->not->toBeFalse()
+                    ->and(strpos($openBody, $guard))->toBeLessThan(strpos($openBody, '$dispatch'))
+                    ->and(strpos($scanBody, $guard))->not->toBeFalse()
+                    ->and(strpos($scanBody, $guard))->toBeLessThan(strpos($scanBody, '$wire.set'))
+                    ->and(strpos($cameraBody, $guard))->not->toBeFalse()
+                    ->and(strpos($cameraBody, $guard))->toBeLessThan(strpos($cameraBody, 'new Html5QrcodeScanner'));
+            }
+        });
     });
 
     describe('Form Integration', function () {
