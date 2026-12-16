@@ -100,17 +100,18 @@ describe('BarcodeInput UI Tests', function () {
     });
 
     describe('View Rendering', function () {
-        it('uses correct Blade view', function () {
+        it('uses the native TextInput renderer', function () {
             $component = BarcodeInput::make('barcode');
 
-            expect($component->getView())->toBe('filament-barcode-scanner-field::components.barcode-input');
+            expect($component->hasView())->toBeFalse();
         });
 
-        it('view path is consistent across instances', function () {
+        it('uses the native renderer consistently across instances', function () {
             $component1 = BarcodeInput::make('barcode');
             $component2 = BarcodeInput::make('productCode');
 
-            expect($component1->getView())->toBe($component2->getView());
+            expect($component1->hasView())->toBeFalse()
+                ->and($component2->hasView())->toBeFalse();
         });
     });
 

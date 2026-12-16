@@ -5,6 +5,14 @@ use Marcelorodrigo\FilamentBarcodeScannerField\Tests\Livewire\TestBarcodeRepeate
 
 use function Pest\Livewire\livewire;
 
+function barcodeScannerModalHtml(string $schemaComponent = 'form.barcode'): string
+{
+    $component = livewire(TestBarcodeFormComponent::class)
+        ->call('mountAction', 'scanBarcode', [], ['schemaComponent' => $schemaComponent]);
+
+    return $component->effects['partials']['action-modals'] ?? '';
+}
+
 describe('BarcodeInput Integration Tests', function () {
     describe('Component Rendering', function () {
         it('renders the form component successfully', function () {
@@ -15,7 +23,9 @@ describe('BarcodeInput Integration Tests', function () {
         it('renders barcode input field with correct type', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('type="text"', false);
+                ->assertSee('type="text"', false)
+                ->assertSee('inputmode="numeric"', false)
+                ->assertDontSee('type="number"', false);
         });
 
         it('renders input with wire:model binding', function () {
@@ -85,38 +95,31 @@ describe('BarcodeInput Integration Tests', function () {
     });
 
     describe('Modal Structure', function () {
-        it('renders modal with correct ID based on field ID', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('id="qrcode-scanner-modal-form.barcode"', false)
-                ->assertSee('id="qrcode-scanner-modal-form.productCode"', false);
+        it('renders the scanner in a Filament action modal', function () {
+            $html = barcodeScannerModalHtml();
+
+            expect($html)->toContain('id="fi-')
+                ->toContain('role="dialog"')
+                ->toContain('aria-modal="true"')
+                ->toContain('fi-modal');
         });
 
         it('renders modal header with scan label', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('Scan Barcode')
-                ->assertSee('Scan Product Code');
+            $html = barcodeScannerModalHtml();
+
+            expect($html)->toContain('Scan Barcode');
         });
 
         it('renders scanner container div', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('id="reader-form.barcode"', false)
-                ->assertSee('id="reader-form.productCode"', false);
+            $html = barcodeScannerModalHtml();
+
+            expect($html)->toContain('id="reader-form.barcode"');
         });
 
         it('renders close button in modal', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('Close');
-        });
+            $html = barcodeScannerModalHtml();
 
-        it('renders modal with correct ARIA attributes', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('aria-modal="true"', false)
-                ->assertSee('role="dialog"', false);
+            expect($html)->toContain('Close');
         });
     });
 
@@ -143,72 +146,42 @@ describe('BarcodeInput Integration Tests', function () {
     });
 
     describe('Alpine.js Integration', function () {
-        it('renders x-data attribute for Alpine component', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('x-data', false);
+        it('renders Alpine data with scanner state and methods', function () {
+            $html = barcodeScannerModalHtml();
+
+            expect($html)
+                ->toContain('x-data')
+                ->toContain("inputId: 'form.barcode'")
+                ->toContain("statePath: 'barcode'")
+                ->toContain('stopScanning()')
+                ->toContain('onScanSuccess(decodedText)')
+                ->toContain('startCamera()');
         });
 
         it('renders x-load-js attribute for QR scanner library', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('x-load-js', false)
-                ->assertSee('html5-qrcode', false);
+            $html = barcodeScannerModalHtml();
+
+            expect($html)
+                ->toContain('x-load-js')
+                ->toContain('html5-qrcode')
+                ->toContain('barcode-scanner-js');
         });
 
         it('renders x-on directive for modal events', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('x-on:close-modal', false);
-        });
+            $html = barcodeScannerModalHtml();
 
-        it('renders Alpine methods in x-data', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('openScannerModal', false)
-                ->assertSee('closeScannerModal', false)
-                ->assertSee('onScanSuccess', false);
+            expect($html)->toContain('x-on:modal-closed.window="stopScanning()"');
         });
 
         it('guards scanner handlers against disabled and read-only fields in the browser', function () {
-            $html = livewire(TestBarcodeFormComponent::class)->html();
+            $html = barcodeScannerModalHtml();
 
-            $document = new DOMDocument;
-            @$document->loadHTML($html);
-            $xpath = new DOMXPath($document);
-
-            $alpineDataFor = fn (string $inputId): string => $xpath->query(
-                '//input[@id="' . $inputId . '"]/ancestor::*[@x-data][1]'
-            )->item(0)->getAttribute('x-data');
-
-            $methodBody = function (string $source, string $method): string {
-                expect(preg_match('/' . preg_quote($method, '/') . '\([^)]*\)\s*\{(.*?)\n {8}\},?/s', $source, $matches))->toBe(1, "No match for {$method} in: {$source}");
-
-                return $matches[1];
-            };
-
-            $guard = 'if (this.isFieldLocked())';
-
-            foreach (['barcode', 'disabledCode', 'readOnlyCode'] as $field) {
-                $alpineData = $alpineDataFor('form.' . $field);
-
-                expect($alpineData)
-                    ->toContain('isFieldLocked()')
-                    ->toContain('input.disabled')
-                    ->toContain('input.readOnly')
-                    ->and($alpineData)->toContain("\$wire.set('{$field}', decodedText)");
-
-                $openBody = $methodBody($alpineData, 'openScannerModal');
-                $scanBody = $methodBody($alpineData, 'onScanSuccess');
-                $cameraBody = $methodBody($alpineData, 'startCamera');
-
-                expect(strpos($openBody, $guard))->not->toBeFalse()
-                    ->and(strpos($openBody, $guard))->toBeLessThan(strpos($openBody, '$dispatch'))
-                    ->and(strpos($scanBody, $guard))->not->toBeFalse()
-                    ->and(strpos($scanBody, $guard))->toBeLessThan(strpos($scanBody, '$wire.set'))
-                    ->and(strpos($cameraBody, $guard))->not->toBeFalse()
-                    ->and(strpos($cameraBody, $guard))->toBeLessThan(strpos($cameraBody, 'new Html5QrcodeScanner'));
-            }
+            expect($html)
+                ->toContain('isFieldLocked()')
+                ->toContain('input.disabled')
+                ->toContain('input.readOnly')
+                ->toContain('if (this.isFieldLocked())')
+                ->toContain('$wire.set(this.statePath, decodedText)');
         });
     });
 
@@ -216,7 +189,8 @@ describe('BarcodeInput Integration Tests', function () {
         it('renders within Filament form wrapper', function () {
             livewire(TestBarcodeFormComponent::class)
                 ->assertOk()
-                ->assertSee('fi-fo-text-input-wrp', false);
+                ->assertSee('fi-fo-text-input', false)
+                ->assertSee('fi-input-wrp', false);
         });
 
         it('renders input wrapper with suffix slot', function () {
@@ -271,49 +245,48 @@ describe('BarcodeInput Integration Tests', function () {
             $component = livewire(TestBarcodeFormComponent::class)
                 ->assertOk();
 
-            // Should have two different input fields with wire:model
             $component->assertSee('wire:model="barcode"', false)
                 ->assertSee('wire:model="productCode"', false);
-
-            // Should have two different modals
-            $component->assertSee('qrcode-scanner-modal-form.barcode', false)
-                ->assertSee('qrcode-scanner-modal-form.productCode', false);
         });
 
         it('renders separate scanner containers for each instance', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('id="reader-form.barcode"', false)
-                ->assertSee('id="reader-form.productCode"', false);
+            expect(barcodeScannerModalHtml('form.barcode'))
+                ->toContain('id="reader-form.barcode"')
+                ->not->toContain('id="reader-form.productCode"');
+
+            expect(barcodeScannerModalHtml('form.productCode'))
+                ->toContain('id="reader-form.productCode"')
+                ->not->toContain('id="reader-form.barcode"');
         });
 
         it('renders separate Alpine x-data contexts', function () {
-            livewire(TestBarcodeFormComponent::class)
-                ->assertOk()
-                ->assertSee('qrcode-scanner-modal-form.barcode', false)
-                ->assertSee('qrcode-scanner-modal-form.productCode', false);
+            expect(barcodeScannerModalHtml('form.barcode'))
+                ->toContain("inputId: 'form.barcode'")
+                ->toContain("statePath: 'barcode'");
+
+            expect(barcodeScannerModalHtml('form.productCode'))
+                ->toContain("inputId: 'form.productCode'")
+                ->toContain("statePath: 'productCode'");
         });
     });
 
     describe('Repeater Instances', function () {
-        it('renders unique reader and modal ids for repeated fields with the same name', function () {
+        it('renders unique scanner ids for repeated fields with the same name', function () {
             $html = livewire(TestBarcodeRepeaterFormComponent::class)
                 ->assertOk()
                 ->html();
 
-            preg_match_all('/id="(reader-[^"]+)"/', $html, $readers);
-            preg_match_all('/id="(qrcode-scanner-modal-[^"]+)"/', $html, $modals);
+            expect($html)->toContain('form.items.0.code')
+                ->toContain('form.items.1.code')
+                ->not->toContain('id="scanner-container"');
 
-            expect($readers[1])->toHaveCount(2)
-                ->and(array_unique($readers[1]))->toHaveCount(2)
-                ->and(array_values(array_unique(array_map(
-                    fn (string $id) => preg_replace('/\.heading$/', '', $id),
-                    $modals[1],
-                ))))->toBe([
-                    'qrcode-scanner-modal-form.items.0.code',
-                    'qrcode-scanner-modal-form.items.1.code',
-                ])
-                ->and($html)->not->toContain('id="scanner-container"');
+            $first = livewire(TestBarcodeRepeaterFormComponent::class)
+                ->call('mountAction', 'scanBarcode', [], ['schemaComponent' => 'form.items.0.code']);
+            $second = livewire(TestBarcodeRepeaterFormComponent::class)
+                ->call('mountAction', 'scanBarcode', [], ['schemaComponent' => 'form.items.1.code']);
+
+            expect($first->effects['partials']['action-modals'] ?? '')->toContain('id="reader-form.items.0.code"')
+                ->and($second->effects['partials']['action-modals'] ?? '')->toContain('id="reader-form.items.1.code"');
         });
     });
 });

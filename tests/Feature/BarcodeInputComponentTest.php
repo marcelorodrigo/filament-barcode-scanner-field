@@ -42,10 +42,10 @@ describe('BarcodeInput Component', function () {
             expect($component->getIcon())->toBe('heroicon-o-check-circle');
         });
 
-        it('sets correct view path', function () {
+        it('uses the native TextInput renderer', function () {
             $component = BarcodeInput::make('barcode');
 
-            expect($component->getView())->toBe('filament-barcode-scanner-field::components.barcode-input');
+            expect($component->hasView())->toBeFalse();
         });
     });
 

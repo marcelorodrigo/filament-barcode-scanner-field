@@ -6,5 +6,7 @@
             Submit
         </button>
     </form>
+
+    {{ $this->generateActionModalsHtml() }}
 </div>
 
