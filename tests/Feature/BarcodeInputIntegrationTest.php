@@ -5,9 +5,9 @@ use Marcelorodrigo\FilamentBarcodeScannerField\Tests\Livewire\TestBarcodeRepeate
 
 use function Pest\Livewire\livewire;
 
-function barcodeScannerModalHtml(string $schemaComponent = 'form.barcode'): string
+function barcodeScannerModalHtml(string $schemaComponent = 'form.barcode', string $componentClass = TestBarcodeFormComponent::class): string
 {
-    $component = livewire(TestBarcodeFormComponent::class)
+    $component = livewire($componentClass)
         ->call('mountAction', 'scanBarcode', [], ['schemaComponent' => $schemaComponent]);
 
     return $component->effects['partials']['action-modals'] ?? '';
@@ -280,13 +280,10 @@ describe('BarcodeInput Integration Tests', function () {
                 ->toContain('form.items.1.code')
                 ->not->toContain('id="scanner-container"');
 
-            $first = livewire(TestBarcodeRepeaterFormComponent::class)
-                ->call('mountAction', 'scanBarcode', [], ['schemaComponent' => 'form.items.0.code']);
-            $second = livewire(TestBarcodeRepeaterFormComponent::class)
-                ->call('mountAction', 'scanBarcode', [], ['schemaComponent' => 'form.items.1.code']);
-
-            expect($first->effects['partials']['action-modals'] ?? '')->toContain('id="reader-form.items.0.code"')
-                ->and($second->effects['partials']['action-modals'] ?? '')->toContain('id="reader-form.items.1.code"');
+            expect(barcodeScannerModalHtml('form.items.0.code', TestBarcodeRepeaterFormComponent::class))
+                ->toContain('id="reader-form.items.0.code"')
+                ->and(barcodeScannerModalHtml('form.items.1.code', TestBarcodeRepeaterFormComponent::class))
+                ->toContain('id="reader-form.items.1.code"');
         });
     });
 });

@@ -90,4 +90,13 @@ describe('BarcodeInput TextInput behavior', function () {
             ->call('submitForm')
             ->assertHasErrors(['numericBarcode']);
     });
+
+    it('allows disabling digit-only validation while keeping string state', function () {
+        livewire(TestBarcodeBehaviorFormComponent::class)
+            ->set('barcode', '123')
+            ->set('alphanumericBarcode', 'AB-12')
+            ->assertSet('alphanumericBarcode', 'AB-12')
+            ->call('submitForm')
+            ->assertHasNoErrors();
+    });
 });

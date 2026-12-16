@@ -12,50 +12,37 @@ class BarcodeInput extends TextInput
 {
     protected ?string $icon = null;
 
+    protected bool | Closure $acceptsDigitsOnly = true;
+
     #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->inputMode('numeric');
-        $this->numeric();
+        $this->inputMode(fn (BarcodeInput $component): ?string => $component->acceptsDigitsOnly() ? 'numeric' : null);
+        $this->rule('regex:/^[0-9]*$/', fn (BarcodeInput $component): bool => $component->acceptsDigitsOnly());
 
-        $label = $this->getLabel() ?? __('filament-barcode-scanner-field::barcode-scanner-field.field.default_label');
-        if ($label instanceof Htmlable) {
-            $label = $label->toHtml();
-        }
-
-        // __() is typed string|array for all keys; a leaf label key is always a string.
-        $label = is_string($label) ? strtolower($label) : '';
+        $label = strtolower($this->labelText('filament-barcode-scanner-field::barcode-scanner-field.field.default_label'));
         $this->placeholder(
-            __('filament-barcode-scanner-field::barcode-scanner-field.field.placeholder_prefix')
+            $this->translation('filament-barcode-scanner-field::barcode-scanner-field.field.placeholder_prefix')
             . $label
-            . __('filament-barcode-scanner-field::barcode-scanner-field.field.placeholder_suffix')
+            . $this->translation('filament-barcode-scanner-field::barcode-scanner-field.field.placeholder_suffix')
         );
-
-        $scanLabel = __('filament-barcode-scanner-field::barcode-scanner-field.actions.scan_qrcode');
-        $closeLabel = __('filament-barcode-scanner-field::barcode-scanner-field.modal.close_button');
 
         $this->suffixAction(
             Action::make('scanBarcode')
                 ->icon(fn (BarcodeInput $component): string => $component->getIcon())
-                ->label(is_string($scanLabel) ? $scanLabel : '')
+                ->label($this->translation('filament-barcode-scanner-field::barcode-scanner-field.actions.scan_qrcode'))
                 ->disabled(fn (BarcodeInput $component): bool => $component->isDisabled() || $component->isReadOnly())
                 ->modalHeading(function (BarcodeInput $component): string {
-                    $label = $component->getLabel() ?? __('filament-barcode-scanner-field::barcode-scanner-field.modal.default_label');
-                    if ($label instanceof Htmlable) {
-                        $label = $label->toHtml();
-                    }
-
-                    $heading = __('filament-barcode-scanner-field::barcode-scanner-field.modal.title', [
-                        'label' => is_string($label) ? $label : '',
-                    ]);
-
-                    return is_string($heading) ? $heading : '';
+                    return $this->translation(
+                        'filament-barcode-scanner-field::barcode-scanner-field.modal.title',
+                        ['label' => $component->labelText('filament-barcode-scanner-field::barcode-scanner-field.modal.default_label')],
+                    );
                 })
                 ->modalWidth('lg')
                 ->modalSubmitAction(false)
-                ->modalCancelActionLabel(is_string($closeLabel) ? $closeLabel : '')
+                ->modalCancelActionLabel($this->translation('filament-barcode-scanner-field::barcode-scanner-field.modal.close_button'))
                 ->modalContent(fn (BarcodeInput $component): View => view('filament-barcode-scanner-field::components.scanner-modal', [
                     'id' => $component->getId(),
                     'statePath' => $component->getStatePath(),
@@ -70,7 +57,7 @@ class BarcodeInput extends TextInput
     #[\Override]
     public function numeric(bool | Closure $condition = true): static
     {
-        $this->rule('regex:/^[0-9]*$/', $condition);
+        $this->acceptsDigitsOnly = $condition;
 
         return $this;
     }
@@ -79,6 +66,32 @@ class BarcodeInput extends TextInput
     public function integer(bool | Closure $condition = true): static
     {
         return $this->numeric($condition);
+    }
+
+    protected function acceptsDigitsOnly(): bool
+    {
+        return (bool) $this->evaluate($this->acceptsDigitsOnly);
+    }
+
+    protected function labelText(string $defaultKey): string
+    {
+        $label = $this->getLabel() ?? $this->translation($defaultKey);
+        if ($label instanceof Htmlable) {
+            $label = $label->toHtml();
+        }
+
+        return $label;
+    }
+
+    /**
+     * @param  array<string, string>  $replace
+     */
+    protected function translation(string $key, array $replace = []): string
+    {
+        // __() is typed string|array for all keys; leaf translation keys are always strings.
+        $translation = __($key, $replace);
+
+        return is_string($translation) ? $translation : '';
     }
 
     public function icon(string $icon): static

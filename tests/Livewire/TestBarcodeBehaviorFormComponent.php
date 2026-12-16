@@ -8,6 +8,7 @@ use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Schemas\Schema;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Marcelorodrigo\FilamentBarcodeScannerField\Forms\Components\BarcodeInput;
 
@@ -22,6 +23,8 @@ class TestBarcodeBehaviorFormComponent extends Component implements HasActions, 
 
     public string $configuredBarcode = '';
 
+    public string $alphanumericBarcode = '';
+
     public function form(Schema $form): Schema
     {
         return $form
@@ -32,6 +35,9 @@ class TestBarcodeBehaviorFormComponent extends Component implements HasActions, 
                 BarcodeInput::make('numericBarcode')
                     ->label('Numeric Code')
                     ->numeric(),
+                BarcodeInput::make('alphanumericBarcode')
+                    ->label('Alphanumeric Code')
+                    ->numeric(false),
                 BarcodeInput::make('configuredBarcode')
                     ->label('Configured Code')
                     ->datalist(['0012345678905', '4006381333931'])
@@ -52,7 +58,7 @@ class TestBarcodeBehaviorFormComponent extends Component implements HasActions, 
         $this->form->validate();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.test-barcode-form-component');
     }

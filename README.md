@@ -111,7 +111,7 @@ Barcode values are identifiers, not numeric quantities. The field therefore:
 - validates that the value contains only ASCII digits (`0-9`) without converting the Livewire state to a number;
 - never renders `type="number"`.
 
-`numeric()` and `integer()` are supported for compatibility with Filament, but they keep the string state and only apply the digits-only validation.
+`numeric()` and `integer()` are supported for compatibility with Filament, but they keep the string state and only apply the digits-only validation. Pass `false` (for example `->numeric(false)`) to disable the digits-only validation and the numeric keyboard hint when a field needs to accept alphanumeric payloads.
 
 ### Available Methods
 
@@ -150,6 +150,15 @@ BarcodeInput::make('barcode')
 ```
 
 APIs unrelated to barcode entry, such as `email()` and `password()`, are outside the supported contract even though they are inherited from `TextInput`.
+
+### Custom Livewire form components
+
+When `BarcodeInput` is used outside a Filament page, the hosting Livewire component must implement Filament's `HasActions` contract (using `InteractsWithActions`) and render the action modals in its view, because the scanner opens through a Filament action modal:
+
+```blade
+{{ $this->form }}
+{{ $this->generateActionModalsHtml() }}
+```
 
 ### Supported Languages
 
