@@ -36,6 +36,22 @@ composer require marcelorodrigo/filament-barcode-scanner-field
 
 The package will automatically register itself.
 
+## Compatibility
+
+The CI matrix tests every combination below on each push and weekly:
+
+| PHP | Laravel | Testbench | Filament | Livewire |
+|-----|---------|-----------|----------|----------|
+| 8.3–8.5 | 12.* | 10.* | 4.* | 3.* |
+| 8.3–8.5 | 12.* | 10.* | 5.* | 4.* |
+| 8.3–8.5 | 13.* | 11.* | 4.* | 3.* |
+| 8.3–8.5 | 13.* | 11.* | 5.* | 4.* |
+| 8.6 | 13.* | 11.* | 5.* | 4.* |
+
+The package declares `php: ^8.3` and `filament/forms: ^4.0 || ^5.0`. Livewire comes in through Filament (3.x with Filament 4, 4.x with Filament 5) and is not declared here.
+
+PHP 8.6 with Laravel 12 or Filament 4 is not tested because the test tooling cannot install there: PHP 8.6 needs Pest 5, which requires Laravel 13, and Filament 4 needs Livewire 3, which pins Pest 4 (capped at PHP 8.5). Runtime compatibility for those combinations is governed by Laravel's and Filament's own Composer constraints.
+
 ### Publishing Assets (Optional)
 
 You can publish the views using:
