@@ -42,6 +42,10 @@
          x-on:close-modal.window="stopScanning()"
          x-data="{
         html5QrcodeScanner: null,
+        isFieldLocked() {
+            const input = this.$root.querySelector('input');
+            return !input || input.disabled || input.readOnly;
+        },
         stopScanning() {
            if(!this.html5QrcodeScanner) {
                return;
@@ -51,6 +55,9 @@
            this.html5QrcodeScanner = null;
         },
         openScannerModal() {
+            if (this.isFieldLocked()) {
+                return;
+            }
             $dispatch('open-modal', { id: 'qrcode-scanner-modal-{{ $getName() }}' });
             this.startCamera();
         },
@@ -58,10 +65,18 @@
             $dispatch('close-modal', { id: 'qrcode-scanner-modal-{{ $getName() }}' });
         },
         onScanSuccess(decodedText, decodedResult) {
+            if (this.isFieldLocked()) {
+                this.stopScanning();
+                this.closeScannerModal();
+                return;
+            }
             $wire.set('{{ $getStatePath() }}', decodedText);
             $dispatch('close-modal', { id: 'qrcode-scanner-modal-{{ $getName() }}' });
         },
         startCamera() {
+            if (this.isFieldLocked()) {
+                return;
+            }
             this.html5QrcodeScanner = new Html5QrcodeScanner('reader-{{ $getName() }}', { fps: 10, qrbox: {width: 250, height: 250} }, false);
             this.html5QrcodeScanner.render(this.onScanSuccess.bind(this));
         }
