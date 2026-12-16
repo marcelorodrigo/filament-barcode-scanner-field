@@ -18,7 +18,7 @@ vendor/bin/pest tests/Unit/BarcodeInputTest.php
 # Run tests matching a pattern
 vendor/bin/pest --filter="creates a barcode input instance"
 
-# Static analysis with PHPStan (level 4)
+# Static analysis with PHPStan (max level)
 composer analyse
 
 # Check code style
@@ -162,7 +162,7 @@ Configured in `rector.php`:
 
 ### Static Analysis (PHPStan)
 
-- Level 4 analysis
+- Max level analysis
 - Includes Larastan for Laravel-specific rules
 - Includes PHPUnit extension
 - Includes deprecation rules
