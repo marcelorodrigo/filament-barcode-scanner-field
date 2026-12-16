@@ -37,7 +37,7 @@
         :has-inline-label="$hasInlineLabel"
         class="fi-fo-text-input-wrp"
 >
-    <div x-load-js="['https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js']"
+    <div x-load-js="['https://unpkg.com/html5-qrcode@2.3.9/html5-qrcode.min.js']"
          x-on:close-modal.window="stopScanning()"
          x-data="{
         html5QrcodeScanner: null,
