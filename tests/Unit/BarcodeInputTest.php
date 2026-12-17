@@ -16,10 +16,11 @@ describe('BarcodeInput Unit Tests', function () {
             expect($component->getName())->toBe('barcode');
         });
 
-        it('has correct view', function () {
+        it('uses text input semantics with a numeric keyboard hint', function () {
             $component = BarcodeInput::make('barcode');
 
-            expect($component->getView())->toBe('filament-barcode-scanner-field::components.barcode-input');
+            expect($component->getType())->toBe('text')
+                ->and($component->getInputMode())->toBe('numeric');
         });
     });
 
@@ -129,14 +130,16 @@ describe('BarcodeInput Unit Tests', function () {
             expect($component->getMaxLength())->toBe(50);
         });
 
-        it('applies TextInput validation rules', function () {
+        it('keeps text input semantics when numeric validation is configured', function () {
             $component = BarcodeInput::make('barcode')
                 ->required()
                 ->minLength(5)
-                ->email();
+                ->numeric();
 
-            expect($component->isRequired())->toBeTrue();
-            expect($component->getMinLength())->toBe(5);
+            expect($component->isRequired())->toBeTrue()
+                ->and($component->getMinLength())->toBe(5)
+                ->and($component->getType())->toBe('text')
+                ->and($component->getInputMode())->toBe('numeric');
         });
     });
 

@@ -17,8 +17,9 @@ A powerful barcode scanner input field for Filament applications. This package p
 - **Real-time Camera Scanning**: Uses device camera to scan barcodes instantly
 - **Customizable Icons**: Customize the input suffix icon with any Heroicon
 - **Responsive Design**: Works seamlessly across desktop and mobile devices
-- **Filament Native**: Extends Filament's TextInput with full form validation support
+- **Filament Native**: Preserves the native `TextInput` renderer, including datalist options, autocomplete, masks, copy actions, and prefix/suffix content
 - **Livewire Integration**: Automatically updates form state when barcode is scanned
+- **String Barcode Semantics**: Renders `type="text"` with `inputmode="numeric"` and preserves leading zeroes
 - **Filament v4 & v5 Compatible**: Works with both Filament versions
 ### Screenshot
 
@@ -101,6 +102,17 @@ BarcodeInput::make('barcode')
     ->label('Scan Product');
 ```
 
+### Barcode string semantics
+
+Barcode values are identifiers, not numeric quantities. The field therefore:
+
+- stores the value as a digit string and preserves leading zeroes from scanned or manually entered values;
+- renders a `type="text"` input with `inputmode="numeric"` so mobile devices show a numeric keyboard;
+- validates that the value contains only ASCII digits (`0-9`) without converting the Livewire state to a number;
+- never renders `type="number"`.
+
+`numeric()` and `integer()` are supported for compatibility with Filament, but they keep the string state and only apply the digits-only validation. Pass `false` (for example `->numeric(false)`) to disable the digits-only validation and the numeric keyboard hint when a field needs to accept alphanumeric payloads.
+
 ### Available Methods
 
 | Method | Description | Default |
@@ -109,23 +121,43 @@ BarcodeInput::make('barcode')
 | `label(string \| Htmlable \| null $label)` | Set the field label | `null` |
 | `placeholder(string \| Htmlable \| null $placeholder)` | Set input placeholder | `"Enter {label}..."` |
 | `required(bool \| string $condition = true)` | Make the field required | `false` |
+| `numeric(bool \| Closure $condition = true)` | Restrict input to digit characters while keeping string state | enabled |
+| `integer(bool \| Closure $condition = true)` | Alias of digit-string validation | enabled |
 
-### Standard Filament Methods
+The scanner is registered as a Filament suffix action, so it composes with configured prefix/suffix content, suffix icons, copy actions, and additional suffix actions.
 
-Since `BarcodeInput` extends `TextInput`, all standard Filament field methods are supported:
+### Supported TextInput features
+
+Because `BarcodeInput` keeps the native `TextInput` renderer, the following `TextInput` configuration renders and behaves through Filament's public API:
 
 ```php
 BarcodeInput::make('barcode')
-    ->icon('heroicon-o-arrow-right')
     ->label('Product Barcode')
-    ->placeholder('Scan or type barcode...')
-    ->required()
+    ->icon('heroicon-o-arrow-right')
+    ->datalist(['0012345678905', '4006381333931'])
+    ->autocomplete('off')
+    ->mask('9999999999999')
+    ->copyable()
+    ->prefix('SKU')
+    ->suffix('digits')
+    ->suffixAction(Action::make('extra')->label('Extra action'))
     ->unique('products', 'barcode')
     ->rules(['min:8', 'max:50'])
     ->helperText('Scan the barcode on the product packaging')
     ->hint('Required')
     ->live()
     ->afterStateUpdated(fn ($state) => $this->lookupProduct($state));
+```
+
+APIs unrelated to barcode entry, such as `email()` and `password()`, are outside the supported contract even though they are inherited from `TextInput`.
+
+### Custom Livewire form components
+
+When `BarcodeInput` is used outside a Filament page, the hosting Livewire component must implement Filament's `HasActions` contract (using `InteractsWithActions`) and render the action modals in its view, because the scanner opens through a Filament action modal:
+
+```blade
+{{ $this->form }}
+<x-filament-actions::modals />
 ```
 
 ### Supported Languages

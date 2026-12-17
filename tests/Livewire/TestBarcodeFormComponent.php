@@ -2,14 +2,17 @@
 
 namespace Marcelorodrigo\FilamentBarcodeScannerField\Tests\Livewire;
 
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Schemas\Schema;
 use Livewire\Component;
 use Marcelorodrigo\FilamentBarcodeScannerField\Forms\Components\BarcodeInput;
 
-class TestBarcodeFormComponent extends Component implements HasForms
+class TestBarcodeFormComponent extends Component implements HasActions, HasForms
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public string $barcode = '';

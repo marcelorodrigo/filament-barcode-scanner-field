@@ -2,7 +2,7 @@
 
 describe('Blade view contract', function () {
     beforeEach(function () {
-        $this->blade = file_get_contents(__DIR__ . '/../../resources/views/components/barcode-input.blade.php');
+        $this->blade = file_get_contents(__DIR__ . '/../../resources/views/components/scanner-modal.blade.php');
     });
 
     it('uses only Filament fi- classes and no tailwind or directional utilities', function () {
