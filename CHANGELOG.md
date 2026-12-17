@@ -2,6 +2,14 @@
 
 All notable changes to `filament-barcode-scanner-field` will be documented in this file.
 
+## v1.1.7 - 2026-12-17
+
+### What's Changed
+
+* fix: Preserve TextInput behavior when adding the scanner action by @marcelorodrigo in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/57
+
+**Full Changelog**: https://github.com/marcelorodrigo/filament-barcode-scanner-field/compare/v1.1.6...v1.1.7
+
 ## v1.1.4 - 2026-12-16
 
 ### What's Changed
