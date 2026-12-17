@@ -15,7 +15,6 @@
             if (!this.html5QrcodeScanner) {
                 return;
             }
-            this.html5QrcodeScanner.pause();
             this.html5QrcodeScanner.clear();
             this.html5QrcodeScanner = null;
         },

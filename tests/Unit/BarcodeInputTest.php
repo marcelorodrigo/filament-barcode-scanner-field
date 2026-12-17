@@ -16,11 +16,10 @@ describe('BarcodeInput Unit Tests', function () {
             expect($component->getName())->toBe('barcode');
         });
 
-        it('uses the native TextInput renderer', function () {
+        it('uses text input semantics with a numeric keyboard hint', function () {
             $component = BarcodeInput::make('barcode');
 
-            expect($component->hasView())->toBeFalse()
-                ->and($component->getType())->toBe('text')
+            expect($component->getType())->toBe('text')
                 ->and($component->getInputMode())->toBe('numeric');
         });
     });

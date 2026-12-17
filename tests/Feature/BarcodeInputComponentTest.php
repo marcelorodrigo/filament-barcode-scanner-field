@@ -42,10 +42,11 @@ describe('BarcodeInput Component', function () {
             expect($component->getIcon())->toBe('heroicon-o-check-circle');
         });
 
-        it('uses the native TextInput renderer', function () {
+        it('uses text input semantics with a numeric keyboard hint', function () {
             $component = BarcodeInput::make('barcode');
 
-            expect($component->hasView())->toBeFalse();
+            expect($component->getType())->toBe('text')
+                ->and($component->getInputMode())->toBe('numeric');
         });
     });
 

@@ -91,6 +91,13 @@ describe('BarcodeInput TextInput behavior', function () {
             ->assertHasErrors(['numericBarcode']);
     });
 
+    it('rejects barcode values with a trailing newline', function () {
+        livewire(TestBarcodeBehaviorFormComponent::class)
+            ->set('barcode', "0012345678905\n")
+            ->call('submitForm')
+            ->assertHasErrors(['barcode']);
+    });
+
     it('allows disabling digit-only validation while keeping string state', function () {
         livewire(TestBarcodeBehaviorFormComponent::class)
             ->set('barcode', '123')

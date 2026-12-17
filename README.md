@@ -157,7 +157,7 @@ When `BarcodeInput` is used outside a Filament page, the hosting Livewire compon
 
 ```blade
 {{ $this->form }}
-{{ $this->generateActionModalsHtml() }}
+<x-filament-actions::modals />
 ```
 
 ### Supported Languages

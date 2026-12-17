@@ -20,7 +20,7 @@ class BarcodeInput extends TextInput
         parent::setUp();
 
         $this->inputMode(fn (BarcodeInput $component): ?string => $component->acceptsDigitsOnly() ? 'numeric' : null);
-        $this->rule('regex:/^[0-9]*$/', fn (BarcodeInput $component): bool => $component->acceptsDigitsOnly());
+        $this->rule('regex:/^[0-9]*\z/', fn (BarcodeInput $component): bool => $component->acceptsDigitsOnly());
 
         $label = strtolower($this->labelText('filament-barcode-scanner-field::barcode-scanner-field.field.default_label'));
         $this->placeholder(

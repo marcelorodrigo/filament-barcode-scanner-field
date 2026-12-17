@@ -7,6 +7,6 @@
         </button>
     </form>
 
-    {{ $this->generateActionModalsHtml() }}
+    <x-filament-actions::modals />
 </div>
 

@@ -100,18 +100,21 @@ describe('BarcodeInput UI Tests', function () {
     });
 
     describe('View Rendering', function () {
-        it('uses the native TextInput renderer', function () {
+        it('uses text input semantics with a numeric keyboard hint', function () {
             $component = BarcodeInput::make('barcode');
 
-            expect($component->hasView())->toBeFalse();
+            expect($component->getType())->toBe('text')
+                ->and($component->getInputMode())->toBe('numeric');
         });
 
-        it('uses the native renderer consistently across instances', function () {
+        it('uses text input semantics consistently across instances', function () {
             $component1 = BarcodeInput::make('barcode');
             $component2 = BarcodeInput::make('productCode');
 
-            expect($component1->hasView())->toBeFalse()
-                ->and($component2->hasView())->toBeFalse();
+            expect($component1->getType())->toBe('text')
+                ->and($component1->getInputMode())->toBe('numeric')
+                ->and($component2->getType())->toBe('text')
+                ->and($component2->getInputMode())->toBe('numeric');
         });
     });
 
