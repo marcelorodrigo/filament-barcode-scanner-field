@@ -167,10 +167,31 @@ describe('BarcodeInput Integration Tests', function () {
                 ->toContain('barcode-scanner-js');
         });
 
-        it('renders x-on directive for modal events', function () {
+        it('scopes modal-closed handling to this field modal', function () {
             $html = barcodeScannerModalHtml();
 
-            expect($html)->toContain('x-on:modal-closed.window="stopScanning()"');
+            expect($html)
+                ->toContain('x-on:modal-closed.window="if ($event.detail.id === modalId) stopScanning()"')
+                ->toContain('this.modalId = this.$root.closest(\'.fi-modal\')?.id ?? null');
+        });
+
+        it('runs scanner cleanup when the component element is destroyed', function () {
+            $html = barcodeScannerModalHtml();
+
+            expect($html)->toContain("destroy() {\n            this.destroyed = true;\n            this.stopScanning();\n        },");
+        });
+
+        it('awaits scanner cleanup after nulling the reference', function () {
+            $html = barcodeScannerModalHtml();
+
+            expect($html)
+                ->toContain('const scanner = this.html5QrcodeScanner;')
+                ->toContain('this.html5QrcodeScanner = null;')
+                ->toContain('scanner.pause();')
+                ->toContain('await scanner.clear();')
+                ->toContain('await this.cleanupPromise;')
+                ->toContain('token !== this.startToken')
+                ->toContain('!this.$root.isConnected');
         });
 
         it('guards scanner handlers against disabled and read-only fields in the browser', function () {
