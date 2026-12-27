@@ -67,7 +67,7 @@
                 if (token !== this.startToken || this.html5QrcodeScanner || this.isFieldLocked() || !this.$root.isConnected) {
                     return;
                 }
-                this.html5QrcodeScanner = new Html5QrcodeScanner('reader-{{ $id }}', { fps: 10, qrbox: {width: 250, height: 250} }, false);
+                this.html5QrcodeScanner = new Html5QrcodeScanner('reader-{{ $id }}', { fps: {{ $fps }}, qrbox: { width: {{ $qrbox['width'] }}, height: {{ $qrbox['height'] }} } }, false);
                 this.html5QrcodeScanner.render(this.onScanSuccess.bind(this));
             } finally {
                 this.starting = false;

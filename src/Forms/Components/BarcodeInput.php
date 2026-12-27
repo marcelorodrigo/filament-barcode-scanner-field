@@ -14,6 +14,12 @@ class BarcodeInput extends TextInput
 
     protected bool | Closure $acceptsDigitsOnly = true;
 
+    protected ?int $fps = null;
+
+    protected ?int $qrboxWidth = null;
+
+    protected ?int $qrboxHeight = null;
+
     #[\Override]
     protected function setUp(): void
     {
@@ -46,6 +52,8 @@ class BarcodeInput extends TextInput
                 ->modalContent(fn (BarcodeInput $component): View => view('filament-barcode-scanner-field::components.scanner-modal', [
                     'id' => $component->getId(),
                     'statePath' => $component->getStatePath(),
+                    'fps' => $component->getFps(),
+                    'qrbox' => $component->getQrbox(),
                 ])),
         );
     }
@@ -104,5 +112,36 @@ class BarcodeInput extends TextInput
     public function getIcon(): string
     {
         return $this->icon ?? 'heroicon-m-qr-code';
+    }
+
+    public function fps(?int $fps): static
+    {
+        $this->fps = $fps;
+
+        return $this;
+    }
+
+    public function getFps(): int
+    {
+        return $this->fps ?? 10;
+    }
+
+    public function qrbox(int $width, ?int $height = null): static
+    {
+        $this->qrboxWidth = $width;
+        $this->qrboxHeight = $height ?? $width;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public function getQrbox(): array
+    {
+        return [
+            'width' => $this->qrboxWidth ?? 250,
+            'height' => $this->qrboxHeight ?? 250,
+        ];
     }
 }

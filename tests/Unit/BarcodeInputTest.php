@@ -152,6 +152,36 @@ describe('BarcodeInput Unit Tests', function () {
         });
     });
 
+    describe('Scanner Configuration', function () {
+        it('uses default scanner settings', function () {
+            $component = BarcodeInput::make('barcode');
+
+            expect($component->getFps())->toBe(10)
+                ->and($component->getQrbox())->toBe(['width' => 250, 'height' => 250]);
+        });
+
+        it('sets frames per second', function () {
+            $component = BarcodeInput::make('barcode');
+
+            expect($component->fps(30))->toBe($component)
+                ->and($component->getFps())->toBe(30);
+        });
+
+        it('sets qrbox width and height', function () {
+            $component = BarcodeInput::make('barcode');
+
+            expect($component->qrbox(300, 200))->toBe($component)
+                ->and($component->getQrbox())->toBe(['width' => 300, 'height' => 200]);
+        });
+
+        it('defaults qrbox height to width when omitted', function () {
+            $component = BarcodeInput::make('barcode')
+                ->qrbox(300);
+
+            expect($component->getQrbox())->toBe(['width' => 300, 'height' => 300]);
+        });
+    });
+
     describe('Extra Attributes Management', function () {
         it('gets extra attributes', function () {
             $component = BarcodeInput::make('barcode')

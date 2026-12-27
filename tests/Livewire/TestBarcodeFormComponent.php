@@ -23,6 +23,8 @@ class TestBarcodeFormComponent extends Component implements HasActions, HasForms
 
     public string $readOnlyCode = '';
 
+    public string $configuredCode = '';
+
     public function form(Schema $form): Schema
     {
         return $form
@@ -39,6 +41,10 @@ class TestBarcodeFormComponent extends Component implements HasActions, HasForms
                 BarcodeInput::make('readOnlyCode')
                     ->label('Read Only Code')
                     ->readOnly(),
+                BarcodeInput::make('configuredCode')
+                    ->label('Configured Code')
+                    ->fps(30)
+                    ->qrbox(300, 200),
             ]);
     }
 
