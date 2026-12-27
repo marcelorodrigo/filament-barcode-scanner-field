@@ -2,6 +2,17 @@
 
 All notable changes to `filament-barcode-scanner-field` will be documented in this file.
 
+## v1.1.8 - 2026-12-27
+
+### What's Changed
+
+* ci: Create changelog updates through pull requests by @marcelorodrigo in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/58
+* chore: Update CHANGELOG for v1.1.7 by @marcelorodrigo in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/59
+* fix: Make scanner cleanup idempotent and modal-scoped by @marcelorodrigo in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/60
+* chore(deps): bump shivammathur/setup-php from 2.40.0 to 2.41.0 by @dependabot\[bot\] in https://github.com/marcelorodrigo/filament-barcode-scanner-field/pull/61
+
+**Full Changelog**: https://github.com/marcelorodrigo/filament-barcode-scanner-field/compare/v1.1.7...v1.1.8
+
 ## v1.1.7 - 2026-12-17
 
 ### What's Changed
