@@ -240,7 +240,7 @@ BarcodeInput::make('barcode')
     ->qrbox(300, 200);
 ```
 
-Passing only a width to `qrbox()` makes the scanning box square, e.g. `->qrbox(300)`.
+Passing only a width to `qrbox()` makes the scanning box square, e.g. `->qrbox(300)`. FPS must be at least 1 and QR box dimensions at least 50 pixels.
 
 ### Handling Scan Results
 

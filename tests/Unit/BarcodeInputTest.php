@@ -180,6 +180,27 @@ describe('BarcodeInput Unit Tests', function () {
 
             expect($component->getQrbox())->toBe(['width' => 300, 'height' => 300]);
         });
+
+        it('accepts minimum scanner settings', function () {
+            $component = BarcodeInput::make('barcode')
+                ->fps(1)
+                ->qrbox(50);
+
+            expect($component->getFps())->toBe(1)
+                ->and($component->getQrbox())->toBe(['width' => 50, 'height' => 50]);
+        });
+
+        it('rejects fps below 1', function () {
+            expect(fn () => BarcodeInput::make('barcode')->fps(0))
+                ->toThrow(InvalidArgumentException::class);
+        });
+
+        it('rejects qrbox dimensions below 50', function () {
+            expect(fn () => BarcodeInput::make('barcode')->qrbox(49))
+                ->toThrow(InvalidArgumentException::class)
+                ->and(fn () => BarcodeInput::make('barcode')->qrbox(100, 49))
+                ->toThrow(InvalidArgumentException::class);
+        });
     });
 
     describe('Extra Attributes Management', function () {

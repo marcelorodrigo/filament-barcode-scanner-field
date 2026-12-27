@@ -7,6 +7,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
+use InvalidArgumentException;
 
 class BarcodeInput extends TextInput
 {
@@ -116,6 +117,10 @@ class BarcodeInput extends TextInput
 
     public function fps(?int $fps): static
     {
+        if ($fps !== null && $fps < 1) {
+            throw new InvalidArgumentException('FPS must be at least 1.');
+        }
+
         $this->fps = $fps;
 
         return $this;
@@ -128,8 +133,14 @@ class BarcodeInput extends TextInput
 
     public function qrbox(int $width, ?int $height = null): static
     {
+        $height ??= $width;
+
+        if ($width < 50 || $height < 50) {
+            throw new InvalidArgumentException('QR box dimensions must be at least 50 pixels.');
+        }
+
         $this->qrboxWidth = $width;
-        $this->qrboxHeight = $height ?? $width;
+        $this->qrboxHeight = $height;
 
         return $this;
     }
