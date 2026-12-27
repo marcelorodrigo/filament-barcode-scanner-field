@@ -121,6 +121,22 @@ describe('BarcodeInput Integration Tests', function () {
 
             expect($html)->toContain('Close');
         });
+
+        it('renders default scanner fps and qrbox', function () {
+            $html = barcodeScannerModalHtml();
+
+            expect($html)
+                ->toContain('fps: 10')
+                ->toContain('qrbox: { width: 250, height: 250 }');
+        });
+
+        it('renders configured scanner fps and qrbox', function () {
+            $html = barcodeScannerModalHtml('form.configuredCode');
+
+            expect($html)
+                ->toContain('fps: 30')
+                ->toContain('qrbox: { width: 300, height: 200 }');
+        });
     });
 
     describe('Icon Rendering', function () {

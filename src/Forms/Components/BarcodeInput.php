@@ -7,12 +7,19 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
+use InvalidArgumentException;
 
 class BarcodeInput extends TextInput
 {
     protected ?string $icon = null;
 
     protected bool | Closure $acceptsDigitsOnly = true;
+
+    protected ?int $fps = null;
+
+    protected ?int $qrboxWidth = null;
+
+    protected ?int $qrboxHeight = null;
 
     #[\Override]
     protected function setUp(): void
@@ -46,6 +53,8 @@ class BarcodeInput extends TextInput
                 ->modalContent(fn (BarcodeInput $component): View => view('filament-barcode-scanner-field::components.scanner-modal', [
                     'id' => $component->getId(),
                     'statePath' => $component->getStatePath(),
+                    'fps' => $component->getFps(),
+                    'qrbox' => $component->getQrbox(),
                 ])),
         );
     }
@@ -104,5 +113,46 @@ class BarcodeInput extends TextInput
     public function getIcon(): string
     {
         return $this->icon ?? 'heroicon-m-qr-code';
+    }
+
+    public function fps(?int $fps): static
+    {
+        if ($fps !== null && $fps < 1) {
+            throw new InvalidArgumentException('FPS must be at least 1.');
+        }
+
+        $this->fps = $fps;
+
+        return $this;
+    }
+
+    public function getFps(): int
+    {
+        return $this->fps ?? 10;
+    }
+
+    public function qrbox(int $width, ?int $height = null): static
+    {
+        $height ??= $width;
+
+        if ($width < 50 || $height < 50) {
+            throw new InvalidArgumentException('QR box dimensions must be at least 50 pixels.');
+        }
+
+        $this->qrboxWidth = $width;
+        $this->qrboxHeight = $height;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public function getQrbox(): array
+    {
+        return [
+            'width' => $this->qrboxWidth ?? 250,
+            'height' => $this->qrboxHeight ?? 250,
+        ];
     }
 }

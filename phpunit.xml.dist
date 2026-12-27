@@ -31,4 +31,9 @@
             <directory suffix=".php">./src</directory>
         </include>
     </source>
+
+    <php>
+        <ini name="display_errors" value="0"/>
+        <ini name="log_errors" value="0"/>
+    </php>
 </phpunit>

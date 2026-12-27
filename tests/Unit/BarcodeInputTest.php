@@ -152,6 +152,57 @@ describe('BarcodeInput Unit Tests', function () {
         });
     });
 
+    describe('Scanner Configuration', function () {
+        it('uses default scanner settings', function () {
+            $component = BarcodeInput::make('barcode');
+
+            expect($component->getFps())->toBe(10)
+                ->and($component->getQrbox())->toBe(['width' => 250, 'height' => 250]);
+        });
+
+        it('sets frames per second', function () {
+            $component = BarcodeInput::make('barcode');
+
+            expect($component->fps(30))->toBe($component)
+                ->and($component->getFps())->toBe(30);
+        });
+
+        it('sets qrbox width and height', function () {
+            $component = BarcodeInput::make('barcode');
+
+            expect($component->qrbox(300, 200))->toBe($component)
+                ->and($component->getQrbox())->toBe(['width' => 300, 'height' => 200]);
+        });
+
+        it('defaults qrbox height to width when omitted', function () {
+            $component = BarcodeInput::make('barcode')
+                ->qrbox(300);
+
+            expect($component->getQrbox())->toBe(['width' => 300, 'height' => 300]);
+        });
+
+        it('accepts minimum scanner settings', function () {
+            $component = BarcodeInput::make('barcode')
+                ->fps(1)
+                ->qrbox(50);
+
+            expect($component->getFps())->toBe(1)
+                ->and($component->getQrbox())->toBe(['width' => 50, 'height' => 50]);
+        });
+
+        it('rejects fps below 1', function () {
+            expect(fn () => BarcodeInput::make('barcode')->fps(0))
+                ->toThrow(InvalidArgumentException::class);
+        });
+
+        it('rejects qrbox dimensions below 50', function () {
+            expect(fn () => BarcodeInput::make('barcode')->qrbox(49))
+                ->toThrow(InvalidArgumentException::class)
+                ->and(fn () => BarcodeInput::make('barcode')->qrbox(100, 49))
+                ->toThrow(InvalidArgumentException::class);
+        });
+    });
+
     describe('Extra Attributes Management', function () {
         it('gets extra attributes', function () {
             $component = BarcodeInput::make('barcode')

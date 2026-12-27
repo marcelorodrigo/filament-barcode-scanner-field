@@ -123,6 +123,8 @@ Barcode values are identifiers, not numeric quantities. The field therefore:
 | `required(bool \| string $condition = true)` | Make the field required | `false` |
 | `numeric(bool \| Closure $condition = true)` | Restrict input to digit characters while keeping string state | enabled |
 | `integer(bool \| Closure $condition = true)` | Alias of digit-string validation | enabled |
+| `fps(?int $fps)` | Set scanner frames per second | `10` |
+| `qrbox(int $width, ?int $height = null)` | Set scanning box dimensions; height defaults to width | `250x250` |
 
 The scanner is registered as a Filament suffix action, so it composes with configured prefix/suffix content, suffix icons, copy actions, and additional suffix actions.
 
@@ -229,6 +231,16 @@ The scanner uses the html5-qrcode library with default settings optimized for co
 
 - **FPS**: 10 frames per second for smooth scanning
 - **QR Box**: 250x250px scanning area
+
+Both can be configured per field:
+
+```php
+BarcodeInput::make('barcode')
+    ->fps(30)
+    ->qrbox(300, 200);
+```
+
+Passing only a width to `qrbox()` makes the scanning box square, e.g. `->qrbox(300)`. FPS must be at least 1 and QR box dimensions at least 50 pixels.
 
 ### Handling Scan Results
 
